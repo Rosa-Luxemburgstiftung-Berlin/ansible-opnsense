@@ -25,7 +25,7 @@ opn_unset_handlers:
   '^system/dnslocalhost': 'dns reload'
   '^filter/rule': 'reload filter'
   '^nat/rule': 'reload filter'
-  '^OPNsense/Filter/rules': 'reload filter'
+  '^OPNsense/Firewall/Filter/rules/rule': 'reload filter'
   '^OPNsense/Firewall/Alias/aliases/alias': 'reconfigure aliases'
 
 # default values for opn_filter_nr aka. new rules
@@ -82,7 +82,7 @@ opn_filter_nr_defaults:
   tos:
   shaper1:
   shaper2:
-  description:
+  #description:
 
 # default values for opn_openvpn_instances
 opn_openvpn_instances_defaults:
