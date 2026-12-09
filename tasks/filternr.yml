@@ -20,4 +20,3 @@
     - "{{ opn_filter_nr | default({}) }}"
   loop_control:
     loop_var: filternr
-

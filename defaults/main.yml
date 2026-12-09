@@ -82,7 +82,7 @@ opn_filter_nr_defaults:
   tos:
   shaper1:
   shaper2:
-  #description:
+  # description:
 
 # default values for opn_openvpn_instances
 opn_openvpn_instances_defaults:
