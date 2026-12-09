@@ -1,0 +1,23 @@
+---
+
+# task for new Rules introduced with 26.1
+# see https://github.com/Rosa-Luxemburgstiftung-Berlin/ansible-opnsense/issues/161
+
+# example:
+# defaults defined in opn_filter_nr_defaults
+# opn_filter_nr:
+#   27f262b0-2f69-4e9d-8e5b-ede790a3b941:  # uuid
+#     sequence: 666
+#     action: drop
+#     interface: lan,wan  (can be defined as list too)
+
+- name: configure new rules filter
+  ansible.builtin.include_tasks: filternr-rule.yml
+  vars:
+    uuid: "{{ filternr.key }}"
+    filternrcfg: "{{ opn_filter_nr_defaults | ansible.builtin.combine(filternr.value) }}"
+  with_dict:
+    - "{{ opn_filter_nr | default({}) }}"
+  loop_control:
+    loop_var: filternr
+

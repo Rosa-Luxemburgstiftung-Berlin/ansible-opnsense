@@ -1,0 +1,28 @@
+---
+
+- name: configure new rules filter - {{ filternrcfg.description }}
+  delegate_to: localhost
+  community.general.xml:
+    path: "{{ local_config_path }}"
+    xpath: "/opnsense/OPNsense/Firewall/Filter/rules/rule[@uuid='{{ uuid }}']/{{ item.key }}"
+    value: "{{ (item.value == None) | ternary(item.value, (item.value | string)) }}"
+    pretty_print: true
+  notify: reload filter
+  when:
+    - (not item.value is iterable) or item.value is string
+  with_dict:
+    - "{{ filternrcfg | default({}) }}"
+
+- name: configure new rules filter with list elements - {{ filternrcfg.description }}
+  delegate_to: localhost
+  community.general.xml:
+    path: "{{ local_config_path }}"
+    xpath: "/opnsense/OPNsense/Firewall/Filter/rules/rule[@uuid='{{ uuid }}']/{{ item.key }}"
+    value: "{{ item.value | join(',') }}"
+    pretty_print: true
+  notify: reload filter
+  when:
+    - item.value is iterable
+    - not item.value is string
+  with_dict:
+    - "{{ filternrcfg | default({}) }}"

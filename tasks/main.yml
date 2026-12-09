@@ -196,6 +196,19 @@
     apply:
       tags: alias
 
+- name: filter new rules
+  tags:
+    - always
+  ansible.builtin.include_tasks:
+    file: filternr.yml
+    apply:
+      tags:
+        - filter
+        - filternr
+        - filter-nr
+        - filter-new-rules
+        - new-rules
+
 - name: filter
   tags:
     - always
