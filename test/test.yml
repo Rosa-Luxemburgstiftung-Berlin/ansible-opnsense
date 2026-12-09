@@ -69,6 +69,7 @@
         loop_var: _testtask
       with_items:
         - general
+        - filternr
         - filter
         - alias
         - vlans
