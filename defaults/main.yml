@@ -28,6 +28,62 @@ opn_unset_handlers:
   '^OPNsense/Filter/rules': 'reload filter'
   '^OPNsense/Firewall/Alias/aliases/alias': 'reconfigure aliases'
 
+# default values for opn_filter_nr aka. new rules
+opn_filter_nr_defaults:
+  enabled: 1
+  statetype: keep
+  state-policy:
+  action: pass
+  quick: 1
+  interfacenot: 0
+  interface:
+  direction: in  # any
+  ipprotocol: inet
+  protocol: any
+  icmptype:
+  icmp6type:
+  source_net: any
+  source_not: 0
+  source_port:
+  destination_net: any
+  destination_not: 0
+  destination_port:
+  divert-to:
+  gateway:
+  replyto:
+  disablereplyto: 0
+  log: 0
+  allowopts: 0
+  nosync: 0
+  nopfsync: 0
+  statetimeout:
+  udp-first:
+  udp-multiple:
+  udp-single:
+  max-src-nodes:
+  max-src-states:
+  max-src-conn:
+  max:
+  max-src-conn-rate:
+  max-src-conn-rates:
+  overload:
+  adaptivestart:
+  adaptiveend:
+  prio:
+  set-prio:
+  set-prio-low:
+  tag:
+  tagged:
+  tcpflags1:
+  tcpflags2:
+  tcpflags_any: 0
+  categories:
+  sched:
+  tos:
+  shaper1:
+  shaper2:
+  description:
+
 # default values for opn_openvpn_instances
 opn_openvpn_instances_defaults:
   enabled: 1
