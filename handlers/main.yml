@@ -154,6 +154,16 @@
   listen:
     - restart openvpn
 
+- name: update persisted_at for OpenVPN tag
+  delegate_to: localhost
+  community.general.xml:
+    path: "{{ local_config_path }}"
+    xpath: "/opnsense/OPNsense/Firewall/OpenVPN"
+    attribute: persisted_at
+    value: "{{ '%0.2f' | format(now(fmt='%s.%f') | float) }}"
+  listen:
+    - restart openvpn
+
 - name: configure openvpn instances  # noqa no-changed-when
   ansible.builtin.command: configctl openvpn configure
   listen:
