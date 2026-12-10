@@ -7,7 +7,9 @@
     xpath: "/opnsense/OPNsense/wireguard/server/servers/server[@uuid='{{ uuid }}']/{{ item.key }}"
     value: "{{ (item.value == None) | ternary(item.value, (item.value | string)) }}"
     pretty_print: true
-  notify: reconfigure wireguard
+  notify:
+    - reconfigure wireguard
+    - wireguard server settings
   when:
     - item.key not in ['tunneladdress', 'peers'] or item.value is string
   with_dict:
@@ -20,7 +22,9 @@
     xpath: "/opnsense/OPNsense/wireguard/server/servers/server[@uuid='{{ uuid }}']/{{ item.key }}"
     value: "{{ item.value | join(',') }}"
     pretty_print: true
-  notify: reconfigure wireguard
+  notify:
+    - reconfigure wireguard
+    - wireguard server settings
   when:
     - item.key in ['tunneladdress', 'peers'] and not item.value is string
   with_dict:

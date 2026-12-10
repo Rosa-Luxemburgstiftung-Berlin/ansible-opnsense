@@ -7,7 +7,9 @@
     xpath: "/opnsense/OPNsense/wireguard/client/clients/client[@uuid='{{ uuid }}']/{{ item.key }}"
     value: "{{ (item.value == None) | ternary(item.value, (item.value | string)) }}"
     pretty_print: true
-  notify: reconfigure wireguard
+  notify:
+    - reconfigure wireguard
+    - wireguard client settings
   when:
     - item.key not in ['tunneladdress'] or item.value is string
   with_dict:
@@ -20,7 +22,9 @@
     xpath: "/opnsense/OPNsense/wireguard/client/clients/client[@uuid='{{ uuid }}']/{{ item.key }}"
     value: "{{ item.value | join(',') }}"
     pretty_print: true
-  notify: reconfigure wireguard
+  notify:
+    - reconfigure wireguard
+    - wireguard client settings
   when:
     - item.key in ['tunneladdress'] and not item.value is string
   with_dict:

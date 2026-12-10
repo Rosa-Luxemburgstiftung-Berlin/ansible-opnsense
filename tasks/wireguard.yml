@@ -29,7 +29,9 @@
     xpath: "/opnsense/OPNsense/wireguard/general/{{ item.key }}"
     value: "{{ (item.value == None) | ternary(item.value, (item.value | string)) }}"
     pretty_print: true
-  notify: reconfigure wireguard
+  notify:
+    - reconfigure wireguard
+    - wireguard general settings
   with_dict:
     - "{{ opn_wireguard.general | default({}) }}"
 
