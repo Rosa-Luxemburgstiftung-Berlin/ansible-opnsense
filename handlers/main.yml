@@ -5,24 +5,46 @@
 # https://docs.opnsense.org/manual/settingsmenu.html
 
 # configd
+- name: register handler opnsense service configd restart
+  ansible.builtin.set_fact:
+    _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense service configd restart'] }}"
+  listen:
+    - service configd restart
 - name: service configd restart  # noqa no-changed-when command-instead-of-module
   ansible.builtin.command: service configd restart
   listen:
-    - service configd restart
+    - opnsense service configd restart
 
 # ca / cert aka. trust
-- name: configctl system trust configure  # noqa no-changed-when command-instead-of-module
-  ansible.builtin.command: configctl system trust configure
+- name: register handler opnsense trust configure
+  ansible.builtin.set_fact:
+    _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense trust configure'] }}"
   listen:
     - trust configure
+- name: configctl system opnsense trust configure  # noqa no-changed-when command-instead-of-module
+  ansible.builtin.command: configctl system opnsense trust configure
+  listen:
+    - opnsense trust configure
 
 # alias handlers
 # see: src/opnsense/mvc/app/controllers/OPNsense/Firewall/Api/AliasController.php
 # api endpoint /api/firewall/alias/reconfigure
+- name: register handler opnsense reconfigure aliases
+  ansible.builtin.set_fact:
+    _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense reconfigure aliases'] }}"
+  listen:
+    - reconfigure aliases
+
+- name: register handler opnsense reload filter
+  ansible.builtin.set_fact:
+    _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense reload filter'] }}"
+  listen:
+    - reload filter
+
 - name: template reload OPNsense/Filter  # noqa no-changed-when
   ansible.builtin.command: configctl template reload OPNsense/Filter
   listen:
-    - reconfigure aliases
+    - opnsense reconfigure aliases
   when:
     - config is defined
     - config.changed | bool
@@ -30,7 +52,7 @@
 - name: filter reload skip_alias  # noqa no-changed-when
   ansible.builtin.command: configctl filter reload skip_alias
   listen:
-    - reconfigure aliases
+    - opnsense reconfigure aliases
     - reload filter
   when:
     - config is defined
@@ -39,43 +61,61 @@
 - name: filter refresh_aliases  # noqa no-changed-when
   ansible.builtin.command: configctl filter refresh_aliases
   listen:
-    - reconfigure aliases
+    - opnsense reconfigure aliases
   when:
     - config is defined
     - config.changed | bool
 
 # dhcp
+- name: register handler opnsense restart dhcpd
+  ansible.builtin.set_fact:
+    _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense restart dhcpd'] }}"
+  listen:
+    - restart dhcpd
+
 - name: reconfig dhcpd service  # noqa no-changed-when
   ansible.builtin.command: /usr/local/sbin/opnsense_service_mimic.php reconfigure_dhcpd
   listen:
-    - restart dhcpd
+    - opnsense restart dhcpd
   when:
     - config is defined
     - config.changed | bool
 
-- name: restart dhcpd service  # noqa no-changed-when
+- name: opnsense restart dhcpd service  # noqa no-changed-when
   ansible.builtin.command: configctl dhcpd restart
   listen:
-    - restart dhcpd
+    - opnsense restart dhcpd
   when:
     - config is defined
     - config.changed | bool
 
-# unbound
-- name: reconfig unbound  # noqa no-changed-when
-  ansible.builtin.command: configctl 'template reload OPNsense/Unbound/'
+# unound
+- name: register handler opnsense reconfig unbound
+  ansible.builtin.set_fact:
+    _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense reconfig unbound'] }}"
   listen:
     - reconfig unbound
+
+- name: register handler opnsense update dnsbl
+  ansible.builtin.set_fact:
+    _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense update dnsbl'] }}"
+  listen:
     - update dnsbl
+
+- name: opnsense reconfig unbound  # noqa no-changed-when
+  ansible.builtin.command: configctl 'template reload OPNsense/Unbound/'
+  listen:
+    - opnsense reconfig unbound
+    - opnsense update dnsbl
   when:
     - config is defined
     - config.changed | bool
 
-- name: update dnsbl  # noqa no-changed-when
+- name: opnsense update dnsbl  # noqa no-changed-when
   ansible.builtin.command: configctl unbound dnsbl
   listen:
-    - update dnsbl
-  notify: reconfig unbound
+    - opnsense update dnsbl
+  notify: opnsense reconfig unbound
   when:
     - config is defined
     - config.changed | bool
@@ -83,7 +123,7 @@
 - name: reload dns  # noqa no-changed-when
   ansible.builtin.command: configctl dns reload
   listen:
-    - reconfig unbound
+    - opnsense reconfig unbound
     - dns reload
   when:
     - config is defined
@@ -92,34 +132,52 @@
 - name: restart unbound  # noqa no-changed-when
   ansible.builtin.command: configctl unbound restart
   listen:
-    - reconfig unbound
+    - opnsense reconfig unbound
   when:
     - config is defined
     - config.changed | bool
 
 # openvpn
+- name: register handler opnsense restart openvpn
+  ansible.builtin.set_fact:
+    _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense restart openvpn'] }}"
+  listen:
+    - restart openvpn
+
 - name: configure openvpn instances  # noqa no-changed-when
   ansible.builtin.command: configctl openvpn configure
   listen:
-    - restart openvpn
+    - opnsense restart openvpn
   when:
     - config is defined
     - config.changed | bool
 
-- name: restart openvpn  # noqa no-changed-when
+- name: opnsense restart openvpn  # noqa no-changed-when
   ansible.builtin.command: configctl openvpn restart
   listen:
-    - restart openvpn
+    - opnsense restart openvpn
   when:
     - config is defined
     - config.changed | bool
 
 # ipsec
+- name: register handler opnsense restart ipsec
+  ansible.builtin.set_fact:
+    _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense restart ipsec'] }}"
+  listen:
+    - restart ipsec
+
+- name: register handler opnsense stop ipsec
+  ansible.builtin.set_fact:
+    _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense stop ipsec'] }}"
+  listen:
+    - stop ipsec
+
 - name: restart ipsec  # noqa no-changed-when
   ansible.builtin.command: "{{ item }}"
   listen:
-    - restart ipsec
-    - trust configure
+    - opnsense restart ipsec
+    - opnsense trust configure
   with_items:
     - configctl interface invoke registration
     - pluginctl plugins_configure ipsec
@@ -137,10 +195,16 @@
     - config.changed | bool
 
 # wireguard
+- name: register handler opnsense reconfigure wireguard
+  ansible.builtin.set_fact:
+    _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense reconfigure wireguard'] }}"
+  listen:
+    - reconfigure wireguard
+
 - name: reconfigure wireguard  # noqa no-changed-when
   ansible.builtin.command: "{{ item }}"
   listen:
-    - reconfigure wireguard
+    - opnsense reconfigure wireguard
   with_items:
     - "configctl interface invoke registration"
     - "configctl template reload OPNsense/Wireguard"
@@ -151,88 +215,138 @@
     - config.changed | bool
 
 # interfaces, vlans etc
+- name: register handler opnsense reconfigure vlans
+  ansible.builtin.set_fact:
+    _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense reconfigure vlans'] }}"
+  listen:
+    - reconfigure vlans
 - name: reconfigure vlans  # noqa no-changed-when
   ansible.builtin.command: /usr/local/opnsense/scripts/interfaces/reconfigure_vlans.php
   listen:
-    - reconfigure vlans
+    - opnsense reconfigure vlans
   when:
     - config is defined
     - config.changed | bool
 
+- name: register handler opnsense reconfigure laggs
+  ansible.builtin.set_fact:
+    _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense reconfigure laggs'] }}"
+  listen:
+    - reconfigure laggs
 - name: reconfigure laggs  # noqa no-changed-when
   ansible.builtin.command: /usr/local/opnsense/scripts/interfaces/reconfigure_laggs.php
   listen:
-    - reconfigure laggs
+    - opnsense reconfigure laggs
   when:
     - config is defined
     - config.changed | bool
 
+- name: register handler opnsense reconfigure vips
+  ansible.builtin.set_fact:
+    _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense reconfigure vips'] }}"
+  listen:
+    - reconfigure vips
 - name: reconfigure vips  # noqa no-changed-when
   ansible.builtin.command: /usr/local/opnsense/scripts/interfaces/reconfigure_vips.php
   listen:
-    - reconfigure vips
+    - opnsense reconfigure vips
   when:
     - config is defined
     - config.changed | bool
 
+- name: register handler opnsense register interfaces
+  ansible.builtin.set_fact:
+    _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense register interfaces'] }}"
+  listen:
+    - register interfaces
 - name: register interfaces  # noqa no-changed-when
   ansible.builtin.command: /usr/local/sbin/pluginctl -i
   listen:
-    - register interfaces
+    - opnsense register interfaces
   when:
     - config is defined
     - config.changed | bool
 
 # routing and gateways
+- name: register handler opnsense configure routing
+  ansible.builtin.set_fact:
+    _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense configure routing'] }}"
+  listen:
+    - configure routing
 - name: configure routing  # noqa no-changed-when
   ansible.builtin.command: /usr/local/etc/rc.routing_configure
   listen:
-    - configure routing
+    - opnsense configure routing
   when:
     - config is defined
     - config.changed | bool
 
 # firmware
+- name: register handler opnsense update firmware settings
+  ansible.builtin.set_fact:
+    _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense update firmware settings'] }}"
+  listen:
+    - update firmware settings
 - name: update firmware settings  # noqa no-changed-when
   ansible.builtin.command: /usr/local/sbin/pluginctl -c firmware_reload
   listen:
-    - update firmware settings
+    - opnsense update firmware settings
   when:
     - config is defined
     - config.changed | bool
 
 # user
+- name: register handler opnsense local user sync
+  ansible.builtin.set_fact:
+    _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense local user sync'] }}"
+  listen:
+    - local user sync
 - name: local user sync  # noqa no-changed-when
   ansible.builtin.command: /usr/local/sbin/opnsense_synclocalaccounts.php
   listen:
-    - local user sync
+    - opnsense local user sync
   when:
     - config is defined
     - config.changed | bool
 
 # dyndns
+- name: register handler opnsense restart dyndns
+  ansible.builtin.set_fact:
+    _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense restart dyndns'] }}"
+  listen:
+    - restart dyndns
 - name: restart dyndns  # noqa no-changed-when
   ansible.builtin.command: /usr/local/etc/rc.d/ddclient_opn restart
   listen:
-    - restart dyndns
+    - opnsense restart dyndns
   when:
     - config is defined
     - config.changed | bool
 
 # cron
+- name: register handler opnsense cron restart
+  ansible.builtin.set_fact:
+    _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense cron restart'] }}"
+  listen:
+    - cron restart
 - name: cron restart  # noqa no-changed-when
   ansible.builtin.command: configctl cron restart
   listen:
-    - cron restart
+    - opnsense cron restart
   when:
     - config is defined
     - config.changed | bool
 
 # nut
+- name: register handler opnsense nut restart
+  ansible.builtin.set_fact:
+    _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense nut restart'] }}"
+  listen:
+    - nut restart
 - name: nut restart  # noqa no-changed-when
   ansible.builtin.command: "{{ item }}"
   listen:
-    - nut restart
+    - opnsense nut restart
   with_items:
     - configctl nut stop
     - configctl template reload OPNsense/Nut
@@ -242,10 +356,15 @@
     - config.changed | bool
 
 # zabbix agent
+- name: register handler opnsense restart zabbix agent
+  ansible.builtin.set_fact:
+    _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense restart zabbix agent'] }}"
+  listen:
+    - restart zabbix agent
 - name: restart zabbix agent  # noqa no-changed-when
   ansible.builtin.command: configctl zabbixagent restart
   listen:
-    - restart zabbix agent
+    - opnsense restart zabbix agent
   when:
     - config is defined
     - config.changed | bool
@@ -254,6 +373,6 @@
 - name: restart webgui  # noqa no-changed-when
   ansible.builtin.command: configctl webgui restart
   listen:
-    - trust configure
+    - opnsense trust configure
 
 ...
