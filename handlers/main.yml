@@ -392,6 +392,17 @@
     _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense nut restart'] }}"
   listen:
     - nut restart
+
+- name: update persisted_at for Nut
+  delegate_to: localhost
+  community.general.xml:
+    path: "{{ local_config_path }}"
+    xpath: "/opnsense/OPNsense/Nut"
+    attribute: persisted_at
+    value: "{{ '%0.2f' | format(now(fmt='%s.%f') | float) }}"
+  listen:
+    - nut restart
+
 - name: nut restart  # noqa no-changed-when
   ansible.builtin.command: "{{ item }}"
   listen:
