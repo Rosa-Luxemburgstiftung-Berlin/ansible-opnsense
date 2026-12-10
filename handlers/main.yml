@@ -41,7 +41,7 @@
   listen:
     - reload filter
 
-- name: update persisted_at for Alias tag
+- name: update persisted_at for Alias
   delegate_to: localhost
   community.general.xml:
     path: "{{ local_config_path }}"
@@ -154,7 +154,7 @@
   listen:
     - restart openvpn
 
-- name: update persisted_at for OpenVPN tag
+- name: update persisted_at for OpenVPN
   delegate_to: localhost
   community.general.xml:
     path: "{{ local_config_path }}"
@@ -221,7 +221,7 @@
   listen:
     - reconfigure wireguard
 
-- name: update persisted_at for wireguard general tag
+- name: update persisted_at for wireguard general
   delegate_to: localhost
   community.general.xml:
     path: "{{ local_config_path }}"
@@ -230,7 +230,7 @@
     value: "{{ '%0.2f' | format(now(fmt='%s.%f') | float) }}"
   listen:
     - wireguard general settings
-- name: update persisted_at for wireguard client tag
+- name: update persisted_at for wireguard client
   delegate_to: localhost
   community.client.xml:
     path: "{{ local_config_path }}"
@@ -239,7 +239,7 @@
     value: "{{ '%0.2f' | format(now(fmt='%s.%f') | float) }}"
   listen:
     - wireguard client settings
-- name: update persisted_at for wireguard server tag
+- name: update persisted_at for wireguard server
   delegate_to: localhost
   community.server.xml:
     path: "{{ local_config_path }}"
@@ -319,6 +319,16 @@
 - name: register handler opnsense configure routing
   ansible.builtin.set_fact:
     _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense configure routing'] }}"
+  listen:
+    - configure routing
+
+- name: update persisted_at for staticroutes
+  delegate_to: localhost
+  community.general.xml:
+    path: "{{ local_config_path }}"
+    xpath: "/opnsense/staticroutes"
+    attribute: persisted_at
+    value: "{{ '%0.2f' | format(now(fmt='%s.%f') | float) }}"
   listen:
     - configure routing
 
