@@ -193,6 +193,20 @@
   listen:
     - stop ipsec
 
+- name: update persisted_at for {{ item }}  # could be finer tuned
+  delegate_to: localhost
+  community.general.xml:
+    path: "{{ local_config_path }}"
+    xpath: "/opnsense/OPNsense/{{ item }}"
+    attribute: persisted_at
+    value: "{{ '%0.2f' | format(now(fmt='%s.%f') | float) }}"
+  with_items:
+    - IPsec
+    - Swanctl
+  listen:
+    - restart ipsec
+    - stop ipsec
+
 - name: restart ipsec  # noqa no-changed-when
   ansible.builtin.command: "{{ item }}"
   listen:
