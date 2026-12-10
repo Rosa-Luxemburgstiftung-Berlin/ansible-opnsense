@@ -424,4 +424,15 @@
   listen:
     - opnsense trust configure
 
+# monit
+- name: update persisted_at for monit
+  delegate_to: localhost
+  community.general.xml:
+    path: "{{ local_config_path }}"
+    xpath: "/opnsense/OPNsense/monit"
+    attribute: persisted_at
+    value: "{{ '%0.2f' | format(now(fmt='%s.%f') | float) }}"
+  listen:
+    - configure monit
+
 ...
