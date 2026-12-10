@@ -58,7 +58,6 @@
     value: "{{ (item.1.value == None) | ternary(item.1.value, (item.1.value | string)) }}"
     pretty_print: true
   notify: reconfigure aliases
-  register: _alias_changed
   with_subelements:
     - "{{ opn_alias | default([]) }}"
     - settings
@@ -97,18 +96,5 @@
     - opn_check_alias | default(true) | bool
     - item.1.key == "type"
     - item.1.value is not in ['host', 'network', 'port', 'url', 'urltable', 'geoip', 'networkgroup', 'mac', 'asn', 'dynipv6host', 'authgroup', 'internal', 'external']  # noqa yaml[line-length]
-
-- name: update persisted_at for Alias tag
-  delegate_to: localhost
-  community.general.xml:
-    path: "{{ local_config_path }}"
-    xpath: "/opnsense/OPNsense/Firewall/Alias"
-    attribute: persisted_at
-    value: "{{ '%0.2f' | format(now(fmt='%s.%f') | float) }}"
-  when: _alias_changed.changed
-
-- name: unset _alias_changed
-  ansible.builtin.set_fact:
-    _alias_changed:
 
 ...
