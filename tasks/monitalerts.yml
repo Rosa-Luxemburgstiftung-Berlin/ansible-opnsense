@@ -6,5 +6,7 @@
     xpath: "/opnsense/OPNsense/monit/alert[@uuid='{{ uuid }}']/{{ item.key }}"
     value: "{{ (item.value == None) | ternary(item.value, (item.value | string)) }}"
     pretty_print: true
+  notify:
+    - configure monit
   with_dict:
     - "{{ alertcfg | default({}) }}"

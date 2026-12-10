@@ -23,6 +23,8 @@
     xpath: "/opnsense/OPNsense/monit/general/{{ item.key }}"
     value: "{{ (item.value == None) | ternary(item.value, (item.value | string)) }}"
     pretty_print: true
+  notify:
+    - configure monit
   with_dict:
     - "{{ opn_monit.general | default({}) }}"
 
