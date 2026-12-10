@@ -7,6 +7,8 @@
 # configd
 - name: service configd restart  # noqa no-changed-when command-instead-of-module
   ansible.builtin.command: service configd restart
+  listen:
+    - service configd restart
 
 # ca / cert aka. trust
 - name: configctl system trust configure  # noqa no-changed-when command-instead-of-module
@@ -151,24 +153,32 @@
 # interfaces, vlans etc
 - name: reconfigure vlans  # noqa no-changed-when
   ansible.builtin.command: /usr/local/opnsense/scripts/interfaces/reconfigure_vlans.php
+  listen:
+    - reconfigure vlans
   when:
     - config is defined
     - config.changed | bool
 
 - name: reconfigure laggs  # noqa no-changed-when
   ansible.builtin.command: /usr/local/opnsense/scripts/interfaces/reconfigure_laggs.php
+  listen:
+    - reconfigure laggs
   when:
     - config is defined
     - config.changed | bool
 
 - name: reconfigure vips  # noqa no-changed-when
   ansible.builtin.command: /usr/local/opnsense/scripts/interfaces/reconfigure_vips.php
+  listen:
+    - reconfigure vips
   when:
     - config is defined
     - config.changed | bool
 
 - name: register interfaces  # noqa no-changed-when
   ansible.builtin.command: /usr/local/sbin/pluginctl -i
+  listen:
+    - register interfaces
   when:
     - config is defined
     - config.changed | bool
@@ -176,6 +186,8 @@
 # routing and gateways
 - name: configure routing  # noqa no-changed-when
   ansible.builtin.command: /usr/local/etc/rc.routing_configure
+  listen:
+    - configure routing
   when:
     - config is defined
     - config.changed | bool
@@ -183,6 +195,8 @@
 # firmware
 - name: update firmware settings  # noqa no-changed-when
   ansible.builtin.command: /usr/local/sbin/pluginctl -c firmware_reload
+  listen:
+    - update firmware settings
   when:
     - config is defined
     - config.changed | bool
@@ -199,6 +213,8 @@
 # dyndns
 - name: restart dyndns  # noqa no-changed-when
   ansible.builtin.command: /usr/local/etc/rc.d/ddclient_opn restart
+  listen:
+    - restart dyndns
   when:
     - config is defined
     - config.changed | bool
@@ -206,6 +222,8 @@
 # cron
 - name: cron restart  # noqa no-changed-when
   ansible.builtin.command: configctl cron restart
+  listen:
+    - cron restart
   when:
     - config is defined
     - config.changed | bool
@@ -213,6 +231,8 @@
 # nut
 - name: nut restart  # noqa no-changed-when
   ansible.builtin.command: "{{ item }}"
+  listen:
+    - nut restart
   with_items:
     - configctl nut stop
     - configctl template reload OPNsense/Nut
@@ -224,6 +244,8 @@
 # zabbix agent
 - name: restart zabbix agent  # noqa no-changed-when
   ansible.builtin.command: configctl zabbixagent restart
+  listen:
+    - restart zabbix agent
   when:
     - config is defined
     - config.changed | bool
