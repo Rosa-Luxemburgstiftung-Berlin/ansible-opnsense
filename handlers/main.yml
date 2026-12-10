@@ -211,6 +211,34 @@
   listen:
     - reconfigure wireguard
 
+- name: update persisted_at for wireguard general tag
+  delegate_to: localhost
+  community.general.xml:
+    path: "{{ local_config_path }}"
+    xpath: "/opnsense/OPNsense/wireguard/general"
+    attribute: persisted_at
+    value: "{{ '%0.2f' | format(now(fmt='%s.%f') | float) }}"
+  listen:
+    - wireguard general settings
+- name: update persisted_at for wireguard client tag
+  delegate_to: localhost
+  community.client.xml:
+    path: "{{ local_config_path }}"
+    xpath: "/opnsense/OPNsense/wireguard/client"
+    attribute: persisted_at
+    value: "{{ '%0.2f' | format(now(fmt='%s.%f') | float) }}"
+  listen:
+    - wireguard client settings
+- name: update persisted_at for wireguard server tag
+  delegate_to: localhost
+  community.server.xml:
+    path: "{{ local_config_path }}"
+    xpath: "/opnsense/OPNsense/wireguard/server"
+    attribute: persisted_at
+    value: "{{ '%0.2f' | format(now(fmt='%s.%f') | float) }}"
+  listen:
+    - wireguard server settings
+
 - name: reconfigure wireguard  # noqa no-changed-when
   ansible.builtin.command: "{{ item }}"
   listen:
