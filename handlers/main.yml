@@ -311,6 +311,17 @@
     _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense configure routing'] }}"
   listen:
     - configure routing
+
+- name: update persisted_at for Gateways
+  delegate_to: localhost
+  community.general.xml:
+    path: "{{ local_config_path }}"
+    xpath: "/opnsense/OPNsense/Gateways"
+    attribute: persisted_at
+    value: "{{ '%0.2f' | format(now(fmt='%s.%f') | float) }}"
+  listen:
+    - configure routing
+
 - name: configure routing  # noqa no-changed-when
   ansible.builtin.command: /usr/local/etc/rc.routing_configure
   listen:
