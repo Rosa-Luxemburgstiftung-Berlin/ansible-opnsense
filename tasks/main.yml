@@ -308,6 +308,20 @@
     apply:
       tags: zabbix-agent
 
+- name: run local handlers
+  ansible.builtin.meta: flush_handlers
+  tags:
+    - always
+
+- name: notify opnsense handler
+  ansible.builtin.debug:
+    msg: "{{ item }}"
+  notify: "{{ item }}"
+  changed_when: true
+  with_items: "{{ _opnsense_handlers | default([]) }}"
+  tags:
+    - always
+
 - name: trim EOF
   delegate_to: localhost
   when: not opn_fix_xml_encoding | bool
@@ -399,4 +413,5 @@
     - config.changed is defined
     - config.changed | bool
   tags: reload
+
 ...
