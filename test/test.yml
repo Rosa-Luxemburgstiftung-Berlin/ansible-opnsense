@@ -23,6 +23,11 @@
     - name: reconfigure wireguard
       debug:
         msg: fake handler - reconfigure wireguard
+      listen:
+        - reconfigure wireguard
+        - wireguard general settings
+        - wireguard client settings
+        - wireguard server settings
     - name: configure routing
       debug:
         msg: fake handler - configure routing
