@@ -26,7 +26,7 @@
   listen:
     - opnsense trust configure
 
-# alias handlers
+# alias and filter handlers
 # see: src/opnsense/mvc/app/controllers/OPNsense/Firewall/Api/AliasController.php
 # api endpoint /api/firewall/alias/reconfigure
 - name: register handler opnsense reconfigure aliases
@@ -40,6 +40,7 @@
     _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense reload filter'] }}"
   listen:
     - reload filter
+    - new rules reload filter
 
 - name: update persisted_at for Alias
   delegate_to: localhost
@@ -50,6 +51,16 @@
     value: "{{ '%0.2f' | format(now(fmt='%s.%f') | float) }}"
   listen:
     - reconfigure aliases
+
+- name: update persisted_at for Filter
+  delegate_to: localhost
+  community.general.xml:
+    path: "{{ local_config_path }}"
+    xpath: "/opnsense/OPNsense/Firewall/Filter"
+    attribute: persisted_at
+    value: "{{ '%0.2f' | format(now(fmt='%s.%f') | float) }}"
+  listen:
+    - new rules reload filter
 
 - name: template reload OPNsense/Filter  # noqa no-changed-when
   ansible.builtin.command: configctl template reload OPNsense/Filter
