@@ -76,14 +76,18 @@
     path: "{{ local_config_path }}"
     xpath: "/opnsense/{{ item }}"
     state: absent
+  register: _general_unset
   with_items: "{{ opn_unset }}"
   when: opn_unset is defined
 
 - name: general - unset - notify handlers
   ansible.builtin.include_tasks: generalunsethandlers.yml
-  with_items: "{{ opn_unset }}"
+  with_items: "{{ _general_unset.results }}"
   loop_control:
     loop_var: unsetitem
-  when: opn_unset is defined
+    label: "{{ unsetitem.item }}"
+  when:
+    - opn_unset is defined
+    - unsetitem.changed
 
 ...
