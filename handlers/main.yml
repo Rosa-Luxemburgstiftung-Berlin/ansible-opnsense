@@ -112,6 +112,17 @@
   listen:
     - update dnsbl
 
+- name: update persisted_at for unboundplus
+  delegate_to: localhost
+  community.general.xml:
+    path: "{{ local_config_path }}"
+    xpath: "/opnsense/OPNsense/unboundplus"
+    attribute: persisted_at
+    value: "{{ '%0.2f' | format(now(fmt='%s.%f') | float) }}"
+  listen:
+    - reconfig unbound
+    - update dnsbl
+
 - name: opnsense reconfig unbound  # noqa no-changed-when
   ansible.builtin.command: configctl 'template reload OPNsense/Unbound/'
   listen:
@@ -276,12 +287,23 @@
     - config is defined
     - config.changed | bool
 
-# interfaces, vlans etc
+# vlans
 - name: register handler opnsense reconfigure vlans
   ansible.builtin.set_fact:
     _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense reconfigure vlans'] }}"
   listen:
     - reconfigure vlans
+
+- name: update persisted_at for vlans
+  delegate_to: localhost
+  community.general.xml:
+    path: "{{ local_config_path }}"
+    xpath: "/opnsense/vlans"
+    attribute: persisted_at
+    value: "{{ '%0.2f' | format(now(fmt='%s.%f') | float) }}"
+  listen:
+    - reconfigure vlans
+
 - name: reconfigure vlans  # noqa no-changed-when
   ansible.builtin.command: /usr/local/opnsense/scripts/interfaces/reconfigure_vlans.php
   listen:
@@ -290,6 +312,7 @@
     - config is defined
     - config.changed | bool
 
+# laggs
 - name: register handler opnsense reconfigure laggs
   ansible.builtin.set_fact:
     _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense reconfigure laggs'] }}"
@@ -303,6 +326,7 @@
     - config is defined
     - config.changed | bool
 
+# vips
 - name: register handler opnsense reconfigure vips
   ansible.builtin.set_fact:
     _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense reconfigure vips'] }}"
@@ -316,6 +340,7 @@
     - config is defined
     - config.changed | bool
 
+# interfaces
 - name: register handler opnsense register interfaces
   ansible.builtin.set_fact:
     _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense register interfaces'] }}"
