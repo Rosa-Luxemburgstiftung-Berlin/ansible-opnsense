@@ -2,10 +2,10 @@
 
 - name: general - unset - notify handlers
   ansible.builtin.debug:
-    msg: "notify {{ item.value }} for {{ unsetitem }} matching {{ item.key }}"
+    msg: "notify '{{ item.value }}' for {{ unsetitem.item }} matching {{ item.key }}"
   changed_when: true
   with_dict: "{{ opn_unset_handlers }}"
   notify: "{{ item.value }}"
-  when: unsetitem is regex(item.key)
+  when: unsetitem.item is regex(item.key)
 
 ...
