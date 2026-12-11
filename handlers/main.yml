@@ -63,7 +63,7 @@
   ansible.builtin.command: configctl filter reload skip_alias
   listen:
     - opnsense reconfigure aliases
-    - reload filter
+    - opnsense reload filter
   when:
     - config is defined
     - config.changed | bool
