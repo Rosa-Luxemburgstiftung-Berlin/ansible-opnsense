@@ -480,4 +480,15 @@
   listen:
     - configure monit
 
+# sysctl
+- name: update persisted_at for sysctl
+  delegate_to: localhost
+  community.general.xml:
+    path: "{{ local_config_path }}"
+    xpath: "/opnsense/sysctl"
+    attribute: persisted_at
+    value: "{{ '%0.2f' | format(now(fmt='%s.%f') | float) }}"
+  listen:
+    - sysctl changed
+
 ...
