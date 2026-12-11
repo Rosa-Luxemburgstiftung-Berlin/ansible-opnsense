@@ -266,7 +266,7 @@
     - wireguard client settings
 - name: update persisted_at for wireguard server
   delegate_to: localhost
-  community.server.xml:
+  community.general.xml:
     path: "{{ local_config_path }}"
     xpath: "/opnsense/OPNsense/wireguard/server"
     attribute: persisted_at
