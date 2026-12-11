@@ -491,4 +491,29 @@
   listen:
     - sysctl changed
 
+# syslog
+- name: register handler opnsense restart syslog
+  ansible.builtin.set_fact:
+    _opnsense_handlers: "{{ (_opnsense_handlers | default([])) + ['opnsense restart syslog'] }}"
+  listen:
+    - restart syslog
+
+- name: update persisted_at for Syslog
+  delegate_to: localhost
+  community.general.xml:
+    path: "{{ local_config_path }}"
+    xpath: "/opnsense/OPNsense/Syslog"
+    attribute: persisted_at
+    value: "{{ '%0.2f' | format(now(fmt='%s.%f') | float) }}"
+  listen:
+    - restart syslog
+
+- name: restart syslog  # noqa no-changed-when
+  ansible.builtin.command: configctl syslog restart
+  listen:
+    - opnsense restart syslog
+  when:
+    - config is defined
+    - config.changed | bool
+
 ...
