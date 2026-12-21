@@ -70,6 +70,9 @@ The ansible role covers the following features / settings:
 
 We try to provide some example variable definitions in the corresponding task and test (`test/*.yml`) files.
 
+> [!NOTE]
+> If the VARs in question use a `uuid` field, we recomend to generate a **UUIDv4** on your own, for example using the python uuid module `python -m uuid -u uuid4`. In case a `uuid` is not provided for a VAR, the ansible role will generate one using the [ansible.builtin.to_uuid](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/to_uuid_filter.html), but this will generate a **UUIDv5**. Opnsense uses **UUIDv4**, so in some cases the different format might cause problems.
+
 
 ## Dependencies
 
