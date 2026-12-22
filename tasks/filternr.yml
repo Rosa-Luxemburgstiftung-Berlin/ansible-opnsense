@@ -3,8 +3,11 @@
 # task for new Rules introduced with 26.1
 # see https://github.com/Rosa-Luxemburgstiftung-Berlin/ansible-opnsense/issues/161
 
-# example:
+# you can use scripts/opn_filter_legacy2nr.py
+# in order to convert your legacy opn_filter rules to opn_filter_nr
+
 # defaults defined in opn_filter_nr_defaults
+# example:
 # opn_filter_nr:
 #   27f262b0-2f69-4e9d-8e5b-ede790a3b941:  # uuid
 #     sequence: 666
