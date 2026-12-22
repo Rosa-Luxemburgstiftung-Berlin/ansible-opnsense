@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<opnsense>
+  <OPNsense>
+    <Firewall>
+      <Filter>
+        <rules>
+        </rules>
+        <snatrules/>
+        <npt/>
+        <onetoone/>
+      </Filter>
+    </Firewall>
+  </OPNsense>
+</opnsense>

@@ -46,7 +46,8 @@ The ansible role covers the following features / settings:
  * **bridges** configure bridges
  * **virtualip** configure virtual IPs
  * **alias** configure aliases
- * **filter** configure firewall filter rules
+ * **filter** configure firewall filter rules (legacy)
+ * **filternr** configure firewall filter rules (new rules)
  * **nat** configure NAT rules
  * **gateways** configure gateways
  * **staticroutes** configure routes

@@ -14,6 +14,9 @@
     - name: reload filter
       debug:
         msg: fake handler - reload filter
+      listen:
+        - reload filter
+        - new rules reload filter
     - name: reconfigure aliases
       debug:
         msg: fake handler - reconfigure aliases
@@ -69,6 +72,7 @@
         loop_var: _testtask
       with_items:
         - general
+        - filternr
         - filter
         - alias
         - vlans

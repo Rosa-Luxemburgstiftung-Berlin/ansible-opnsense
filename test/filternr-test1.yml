@@ -1,0 +1,7 @@
+opn_filter_nr:
+  27f262b0-2f69-4e9d-8e5b-ede790a3b941:
+    description: test default rule
+    sequence: 210
+    interface:
+      - lan
+      - wan
